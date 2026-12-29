@@ -52,6 +52,7 @@ public class SurahDetailFragment extends BaseFragment {
 
     private SurahDetailViewModel viewModel;
     private SettingsManager settingsManager;
+    private View layoutSurahHeader;
     private TextView tvSurahName;
     private TextView tvSurahNumber;
     private TextView tvSurahInfo;
@@ -147,6 +148,7 @@ public class SurahDetailFragment extends BaseFragment {
 
     @Override
     protected void setupUI(View view) {
+        layoutSurahHeader = view.findViewById(R.id.layoutSurahHeader);
         tvSurahName = view.findViewById(R.id.tvSurahName);
         tvSurahNumber = view.findViewById(R.id.tvSurahNumber);
         tvSurahInfo = view.findViewById(R.id.tvSurahInfo);
@@ -200,6 +202,10 @@ public class SurahDetailFragment extends BaseFragment {
                 surahNumber = surah.getNumber();
 
                 boolean isArabic = settingsManager.isArabicLanguage();
+
+                // Set layout direction based on language
+                layoutSurahHeader.setLayoutDirection(
+                        isArabic ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
                 // Set surah name based on language
                 if (isArabic) {
