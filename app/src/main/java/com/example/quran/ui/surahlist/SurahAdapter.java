@@ -2,7 +2,6 @@ package com.example.quran.ui.surahlist;
 
 import android.content.Context;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -18,11 +17,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.quran.R;
 import com.example.quran.data.model.Surah;
 import com.example.quran.utils.ArabicNumeralConverter;
+import com.example.quran.utils.RevelationIconHelper;
 import com.example.quran.utils.SettingsManager;
 import com.example.quran.utils.SurahFontHelper;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -135,20 +133,7 @@ public class SurahAdapter extends RecyclerView.Adapter<SurahAdapter.SurahViewHol
             }
 
             // Set revelation type icon
-            String revelationType = surah.getRevelationType();
-            try {
-                InputStream inputStream;
-                if (revelationType.equalsIgnoreCase("Meccan")) {
-                    inputStream = context.getAssets().open("mecca.png");
-                } else {
-                    inputStream = context.getAssets().open("madina.png");
-                }
-                Drawable drawable = Drawable.createFromStream(inputStream, null);
-                ivRevelationType.setImageDrawable(drawable);
-                inputStream.close();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            RevelationIconHelper.load(context, ivRevelationType, surah.getRevelationType());
 
             // Apply font size (already set for tvSurahName above based on language)
             tvAyahCount.setTextSize(16 * fontSizeMultiplier);

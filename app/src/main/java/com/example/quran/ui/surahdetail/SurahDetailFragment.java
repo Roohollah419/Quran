@@ -3,7 +3,6 @@ package com.example.quran.ui.surahdetail;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -37,13 +36,13 @@ import com.example.quran.ui.base.BaseFragment;
 import com.example.quran.ui.imageeditor.ImageEditorActivity;
 import com.example.quran.utils.Constants;
 import com.example.quran.utils.PermissionHelper;
+import com.example.quran.utils.RevelationIconHelper;
 import com.example.quran.utils.SettingsManager;
 import com.example.quran.utils.SurahFontHelper;
 import com.example.quran.utils.ViewModelFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 
 /**
  * Fragment displaying details of a specific Surah with its Ayahs.
@@ -232,20 +231,7 @@ public class SurahDetailFragment extends BaseFragment {
                 }
 
                 // Load revelation type icon
-                String revelationType = surah.getRevelationType();
-                try {
-                    InputStream inputStream;
-                    if (revelationType.equalsIgnoreCase("Meccan")) {
-                        inputStream = requireContext().getAssets().open("mecca.png");
-                    } else {
-                        inputStream = requireContext().getAssets().open("madina.png");
-                    }
-                    Drawable drawable = Drawable.createFromStream(inputStream, null);
-                    ivRevelationType.setImageDrawable(drawable);
-                    inputStream.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                RevelationIconHelper.load(requireContext(), ivRevelationType, surah.getRevelationType());
             }
         });
 
