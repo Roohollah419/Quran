@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -18,6 +19,7 @@ import androidx.fragment.app.DialogFragment;
 
 import com.example.quran.R;
 import com.example.quran.utils.CommentManager;
+import com.example.quran.utils.WindowInsetsHelper;
 import com.google.android.material.textfield.TextInputEditText;
 
 /**
@@ -113,6 +115,9 @@ public class CommentDialogFragment extends DialogFragment {
         btnDelete = view.findViewById(R.id.btnDelete);
         btnClose = view.findViewById(R.id.btnClose);
 
+        // Keep the Save and Delete buttons above the navigation bar and keyboard
+        WindowInsetsHelper.padBottomForSystemBarsAndKeyboard(view);
+
         // Set dialog title
         boolean isEditing = !TextUtils.isEmpty(existingComment);
         tvTitle.setText(isEditing ? R.string.edit_comment : R.string.add_comment);
@@ -143,6 +148,8 @@ public class CommentDialogFragment extends DialogFragment {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
             );
+
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
             // Add slide up animation
             dialog.getWindow().getAttributes().windowAnimations = R.style.DialogAnimation;

@@ -106,7 +106,6 @@
         android:paddingEnd="@dimen/padding_large"
         android:paddingTop="28dp"
         android:paddingBottom="28dp"
-        android:layout_marginBottom="32dp"
         android:background="@color/background"
         android:elevation="4dp"
         app:layout_constraintBottom_toBottomOf="parent"
