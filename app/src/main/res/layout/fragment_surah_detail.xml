@@ -29,12 +29,33 @@
 
         <!-- Content layout -->
         <LinearLayout
+            android:id="@+id/layoutSurahHeader"
             android:layout_width="match_parent"
             android:layout_height="70dp"
             android:orientation="horizontal"
             android:padding="12dp"
             android:gravity="center_vertical"
             android:layoutDirection="rtl">
+
+            <!-- Surah Number -->
+            <TextView
+                android:id="@+id/tvSurahNumber"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.9"
+                android:textSize="16sp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textDirection="ltr"
+                android:gravity="center"
+                android:paddingEnd="8dp"
+                android:paddingStart="8dp"/>
+
+            <!-- Divider -->
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="?android:attr/textColorSecondary"
+                android:alpha="0.3"/>
 
             <!-- Surah Name -->
             <TextView
@@ -47,26 +68,6 @@
                 android:textColor="?android:attr/textColorPrimary"
                 android:fontFamily="@font/uthmantaha"
                 android:textDirection="rtl"
-                android:gravity="center"
-                android:paddingEnd="8dp"
-                android:paddingStart="8dp"/>
-
-            <!-- Divider -->
-            <View
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="?android:attr/textColorSecondary"
-                android:alpha="0.3"/>
-
-            <!-- Surah Number -->
-            <TextView
-                android:id="@+id/tvSurahNumber"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.6"
-                android:textSize="16sp"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textDirection="ltr"
                 android:gravity="center"
                 android:paddingEnd="8dp"
                 android:paddingStart="8dp"/>
@@ -103,7 +104,7 @@
                 android:id="@+id/ivRevelationType"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_weight="1"
+                android:layout_weight="0.7"
                 android:scaleType="centerInside"
                 android:paddingEnd="8dp"
                 android:paddingStart="8dp"
@@ -112,17 +113,52 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- RecyclerView for Ayahs -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewAyahs"
+    <!-- Container for RecyclerView and indicators -->
+    <FrameLayout
+        android:id="@+id/frameContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:padding="@dimen/padding_small"
-        android:paddingBottom="80dp"
-        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/frameLayoutSurahHeader"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Top overscroll indicator (behind RecyclerView) -->
+        <TextView
+            android:id="@+id/tvPreviousSurahIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="↑ Previous Surah"
+            android:textSize="16sp"
+            android:textColor="@color/primary"
+            android:gravity="center"
+            android:padding="16dp"
+            android:layout_gravity="top"
+            android:visibility="gone"/>
+
+        <!-- Bottom overscroll indicator (behind RecyclerView) -->
+        <TextView
+            android:id="@+id/tvNextSurahIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="↓ Next Surah"
+            android:textSize="16sp"
+            android:textColor="@color/primary"
+            android:gravity="center"
+            android:padding="16dp"
+            android:layout_gravity="bottom"
+            android:visibility="gone"/>
+
+        <!-- RecyclerView for Ayahs (on top, will be translated) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerViewAyahs"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="@dimen/padding_small"
+            android:paddingBottom="80dp"
+            android:clipToPadding="false"
+            android:background="@color/background"/>
+
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

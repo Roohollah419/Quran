@@ -1,12 +1,14 @@
 package com.example.quran.ui.surahdetail;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,7 +17,15 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.quran.R;
 import com.example.quran.data.model.Ayah;
+import com.example.quran.ui.comments.CommentDialogFragment;
+import com.example.quran.utils.ArabicNumeralConverter;
+import com.example.quran.utils.AyahTextFormatter;
+import com.example.quran.utils.AyahViewHelper;
+import com.example.quran.utils.BookmarkManager;
+import com.example.quran.utils.CommentManager;
 import com.example.quran.utils.SettingsManager;
+
+import androidx.fragment.app.FragmentActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,12 +40,33 @@ public class AyahAdapter extends RecyclerView.Adapter<AyahAdapter.AyahViewHolder
     private Typeface arabicTypeface;
     private Context context;
     private SettingsManager settingsManager;
+    private BookmarkManager bookmarkManager;
+    private CommentManager commentManager;
+    private String surahName = "";
+    private OnCreateImageClickListener createImageListener;
+
+    /**
+     * Interface for handling create image button clicks.
+     */
+    public interface OnCreateImageClickListener {
+        void onCreateImageClick(Ayah ayah);
+    }
 
     public AyahAdapter(float fontSizeMultiplier, Context context) {
         this.fontSizeMultiplier = fontSizeMultiplier;
         this.context = context;
         this.arabicTypeface = ResourcesCompat.getFont(context, R.font.uthmantaha);
         this.settingsManager = new SettingsManager(context);
+        this.bookmarkManager = new BookmarkManager(context);
+        this.commentManager = new CommentManager(context);
+    }
+
+    public void setSurahName(String surahName) {
+        this.surahName = surahName;
+    }
+
+    public void setOnCreateImageClickListener(OnCreateImageClickListener listener) {
+        this.createImageListener = listener;
     }
 
     @NonNull
@@ -65,53 +96,106 @@ public class AyahAdapter extends RecyclerView.Adapter<AyahAdapter.AyahViewHolder
         private TextView tvAyahArabic;
         private TextView tvAyahTranslation;
         private TextView tvBismillah;
+        private ImageView ivShare;
+        private ImageView ivCreateImage;
+        private ImageView ivComment;
+        private ImageView ivBookmark;
 
         public AyahViewHolder(@NonNull View itemView) {
             super(itemView);
             tvAyahArabic = itemView.findViewById(R.id.tvAyahArabic);
             tvAyahTranslation = itemView.findViewById(R.id.tvAyahTranslation);
             tvBismillah = itemView.findViewById(R.id.tvBismillah);
+            ivShare = itemView.findViewById(R.id.ivShare);
+            ivCreateImage = itemView.findViewById(R.id.ivCreateImage);
+            ivComment = itemView.findViewById(R.id.ivComment);
+            ivBookmark = itemView.findViewById(R.id.ivBookmark);
         }
 
         public void bind(Ayah ayah) {
-            // Convert ayah number to Arabic numerals
-            String ayahNumber = convertToArabicNumerals(String.valueOf(ayah.getAyahNumber()));
-
-            // Concatenate ayah text with number in parentheses
-            String ayahTextWithNumber = ayah.getTextArabic() + " (" + ayahNumber + ")";
-            tvAyahArabic.setText(ayahTextWithNumber);
+            // Format and style ayah text with number and Tajweed
+            CharSequence formattedText = AyahTextFormatter.formatAndStyleAyah(
+                ayah.getTextArabic(), ayah.getAyahNumber(), context, settingsManager);
+            tvAyahArabic.setText(formattedText);
             tvAyahTranslation.setText(ayah.getTextTranslation());
 
             // Show Bismillah for first ayah of all surahs except Surah 1 and 9
-            if (ayah.getAyahNumber() == 1 && ayah.getSurahNumber() != 1 && ayah.getSurahNumber() != 9) {
-                tvBismillah.setVisibility(View.VISIBLE);
-            } else {
-                tvBismillah.setVisibility(View.GONE);
-            }
+            AyahViewHelper.setBismillahVisibility(tvBismillah, ayah);
 
-            // Apply font size
-            tvAyahArabic.setTextSize(24 * fontSizeMultiplier);
-            tvAyahTranslation.setTextSize(16 * fontSizeMultiplier);
-            tvBismillah.setTextSize(24 * fontSizeMultiplier);
+            // Apply font sizes
+            AyahViewHelper.applyFontSizes(fontSizeMultiplier,
+                tvAyahArabic, tvAyahTranslation, tvBismillah);
 
             // Apply Uthman Taha Naskh font to Arabic text
-            if (arabicTypeface != null) {
-                tvAyahArabic.setTypeface(arabicTypeface);
-                tvBismillah.setTypeface(arabicTypeface);
-            }
+            AyahViewHelper.applyArabicTypeface(arabicTypeface, tvAyahArabic, tvBismillah);
+
+            // Handle share click
+            ivShare.setOnClickListener(v -> {
+                // Format share text: Arabic + Translation + Ayah address + App info
+                String shareText = String.format(
+                        "%s\n\n%s\n\n%s (%d)\n\nShared from %s\n%s",
+                        ayah.getTextArabic(),
+                        ayah.getTextTranslation(),
+                        surahName,
+                        ayah.getAyahNumber(),
+                        context.getString(R.string.app_name),
+                        "https://github.com/Roohollah419/Quran"
+                );
+
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("text/plain");
+                shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_ayah)));
+            });
+
+            // Handle create image click
+            ivCreateImage.setOnClickListener(v -> {
+                if (createImageListener != null) {
+                    createImageListener.onCreateImageClick(ayah);
+                }
+            });
+
+            // Set comment icon based on current state
+            updateCommentIcon(ayah.getSurahNumber(), ayah.getAyahNumber());
+
+            // Handle comment click
+            ivComment.setOnClickListener(v -> {
+                if (context instanceof FragmentActivity) {
+                    FragmentActivity activity = (FragmentActivity) context;
+                    String existingComment = commentManager.getComment(ayah.getSurahNumber(), ayah.getAyahNumber());
+                    CommentDialogFragment dialog = CommentDialogFragment.newInstance(
+                            ayah.getSurahNumber(),
+                            ayah.getAyahNumber(),
+                            surahName,
+                            existingComment,
+                            (surahNum, ayahNum, commentText) -> {
+                                // Update icon after comment is saved or deleted
+                                updateCommentIcon(ayah.getSurahNumber(), ayah.getAyahNumber());
+                            },
+                            () -> {}
+                    );
+                    dialog.show(activity.getSupportFragmentManager(), "CommentDialog");
+                }
+            });
+
+            // Set bookmark icon based on current state
+            updateBookmarkIcon(ayah.getSurahNumber(), ayah.getAyahNumber());
+
+            // Handle bookmark click
+            ivBookmark.setOnClickListener(v -> {
+                boolean isBookmarked = bookmarkManager.toggleBookmark(ayah.getSurahNumber(), ayah.getAyahNumber());
+                updateBookmarkIcon(ayah.getSurahNumber(), ayah.getAyahNumber());
+            });
         }
 
-        private String convertToArabicNumerals(String number) {
-            char[] arabicNumerals = {'٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'};
-            StringBuilder result = new StringBuilder();
-            for (char c : number.toCharArray()) {
-                if (Character.isDigit(c)) {
-                    result.append(arabicNumerals[c - '0']);
-                } else {
-                    result.append(c);
-                }
-            }
-            return result.toString();
+        private void updateCommentIcon(int surahNumber, int ayahNumber) {
+            boolean hasComment = commentManager.hasComment(surahNumber, ayahNumber);
+            AyahViewHelper.updateCommentIcon(ivComment, hasComment);
+        }
+
+        private void updateBookmarkIcon(int surahNumber, int ayahNumber) {
+            boolean isBookmarked = bookmarkManager.isBookmarked(surahNumber, ayahNumber);
+            AyahViewHelper.updateBookmarkIcon(ivBookmark, isBookmarked);
         }
     }
 }
