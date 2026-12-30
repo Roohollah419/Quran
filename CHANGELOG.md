@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.3] - 2026-12-30
+
+### Changed
+- **Surah page header matches the surah list** - Same column order (number, name, verses, type) and column widths
+
+### Fixed
+- **Right-to-left layout in Arabic mode** - The surah page header now follows the selected language
+- **Comment box Save button** - No longer covered by the keyboard
+- **Image editor Save & Share button** - No longer hidden behind the navigation bar
+- **Surah list header** - Dividers line up with the rows below, and "Verses" fits on one line
+- **Release builds** - Added the missing R8 keep rules for loading the Quran text with Gson, and removed two unused dark-mode colours that failed lint
+
+### Added
+- Tests for the screens, adapters, settings, database, repository and JSON parsing (365 tests in total)
+
 ## [1.5.2] - 2026-02-24
 
 ### Changed
