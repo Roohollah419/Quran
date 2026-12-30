@@ -24,8 +24,8 @@
         android:textColor="@color/text_primary"
         android:fontFamily="@font/uthmantaha"
         android:gravity="center"
-        android:paddingEnd="8dp"
-        android:paddingStart="8dp"
+        android:paddingEnd="2dp"
+        android:paddingStart="2dp"
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"/>
@@ -48,8 +48,8 @@
         android:textColor="@color/text_primary"
         android:fontFamily="@font/uthmantaha"
         android:gravity="center"
-        android:paddingEnd="8dp"
-        android:paddingStart="8dp"
+        android:paddingEnd="2dp"
+        android:paddingStart="2dp"
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"/>
@@ -72,8 +72,8 @@
         android:textColor="@color/text_primary"
         android:fontFamily="@font/uthmantaha"
         android:gravity="center"
-        android:paddingEnd="8dp"
-        android:paddingStart="8dp"
+        android:paddingEnd="2dp"
+        android:paddingStart="2dp"
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"/>
@@ -96,8 +96,8 @@
         android:textColor="@color/text_primary"
         android:fontFamily="@font/uthmantaha"
         android:gravity="center"
-        android:paddingEnd="8dp"
-        android:paddingStart="8dp"
+        android:paddingEnd="2dp"
+        android:paddingStart="2dp"
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"/>
