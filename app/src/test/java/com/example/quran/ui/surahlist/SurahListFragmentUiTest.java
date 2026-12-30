@@ -3,6 +3,7 @@ package com.example.quran.ui.surahlist;
 import static org.junit.Assert.assertEquals;
 
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -49,6 +50,20 @@ public class SurahListFragmentUiTest extends UiTestBase {
         openList(SettingsManager.LANGUAGE_ENGLISH);
 
         assertEquals(View.LAYOUT_DIRECTION_LTR, view(R.id.headerSurahList).getLayoutDirection());
+    }
+
+    @Test
+    public void arabicSetting_alignsHeaderDividersWithRows() {
+        openList(SettingsManager.LANGUAGE_ARABIC);
+
+        assertHeaderAlignedWithRows();
+    }
+
+    @Test
+    public void englishSetting_alignsHeaderDividersWithRows() {
+        openList(SettingsManager.LANGUAGE_ENGLISH);
+
+        assertHeaderAlignedWithRows();
     }
 
     @Test
@@ -104,6 +119,27 @@ public class SurahListFragmentUiTest extends UiTestBase {
         RecyclerView list = view(R.id.recyclerViewSurahs);
         layout(list);
         return list;
+    }
+
+    /** Compares every column and divider, with the header laid out at the same width as the list. */
+    private void assertHeaderAlignedWithRows() {
+        RecyclerView list = list();
+        View row = list.getChildAt(0);
+        ViewGroup columns = row.findViewById(R.id.layoutSurahItem);
+        int columnsLeft = row.getLeft() + columns.getLeft();
+
+        ViewGroup header = view(R.id.headerSurahList);
+        header.measure(View.MeasureSpec.makeMeasureSpec(list.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        header.layout(0, 0, header.getMeasuredWidth(), header.getMeasuredHeight());
+
+        assertEquals(columns.getChildCount(), header.getChildCount());
+        for (int i = 0; i < header.getChildCount(); i++) {
+            assertEquals("left edge of column " + i,
+                    columnsLeft + columns.getChildAt(i).getLeft(), header.getChildAt(i).getLeft());
+            assertEquals("right edge of column " + i,
+                    columnsLeft + columns.getChildAt(i).getRight(), header.getChildAt(i).getRight());
+        }
     }
 
     private void assertRows(String... names) {
