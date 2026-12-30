@@ -4,8 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -45,6 +49,29 @@ public class SurahDetailFragmentUiTest extends UiTestBase {
         assertEquals("٢٨٦", text(R.id.tvSurahInfo));
         assertEquals(View.LAYOUT_DIRECTION_RTL,
                 view(R.id.layoutSurahHeader).getLayoutDirection());
+    }
+
+    @Test
+    public void header_hasSameColumnsAsSurahList() {
+        openSurah(2);
+
+        ViewGroup header = view(R.id.layoutSurahHeader);
+        ViewGroup row = LayoutInflater.from(activity())
+                .inflate(R.layout.item_surah, new FrameLayout(activity()), false)
+                .findViewById(R.id.layoutSurahItem);
+
+        int[] headerIds = {R.id.tvSurahNumber, R.id.tvSurahName, R.id.tvSurahInfo,
+                R.id.ivRevelationType};
+        int[] rowIds = {R.id.tvSurahNumber, R.id.tvSurahName, R.id.tvAyahCount,
+                R.id.ivRevelationType};
+        assertEquals(row.getChildCount(), header.getChildCount());
+        for (int i = 0; i < headerIds.length; i++) {
+            View column = header.findViewById(headerIds[i]);
+            View rowColumn = row.findViewById(rowIds[i]);
+            assertEquals("position of column " + i,
+                    row.indexOfChild(rowColumn), header.indexOfChild(column));
+            assertEquals("width of column " + i, weight(rowColumn), weight(column), 0f);
+        }
     }
 
     @Test
@@ -104,6 +131,10 @@ public class SurahDetailFragmentUiTest extends UiTestBase {
     private void openSurah(int number) {
         launch();
         navigate(R.id.surahDetailFragment, surahArgs(number));
+    }
+
+    private float weight(View column) {
+        return ((LinearLayout.LayoutParams) column.getLayoutParams()).weight;
     }
 
     private Bundle surahArgs(int number) {
