@@ -14,6 +14,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -56,6 +57,7 @@ public class SurahDetailFragment extends BaseFragment {
     private TextView tvSurahNumber;
     private TextView tvSurahInfo;
     private ImageView ivRevelationType;
+    private ProgressBar progressSurahReading;
     private RecyclerView recyclerView;
     private AyahAdapter adapter;
     private Typeface arabicTypeface;
@@ -152,6 +154,7 @@ public class SurahDetailFragment extends BaseFragment {
         tvSurahNumber = view.findViewById(R.id.tvSurahNumber);
         tvSurahInfo = view.findViewById(R.id.tvSurahInfo);
         ivRevelationType = view.findViewById(R.id.ivRevelationType);
+        progressSurahReading = view.findViewById(R.id.progressSurahReading);
         recyclerView = view.findViewById(R.id.recyclerViewAyahs);
         tvNextSurahIndicator = view.findViewById(R.id.tvNextSurahIndicator);
         tvPreviousSurahIndicator = view.findViewById(R.id.tvPreviousSurahIndicator);
@@ -174,6 +177,9 @@ public class SurahDetailFragment extends BaseFragment {
 
         // Setup overscroll navigation
         setupOverscrollNavigation();
+
+        // Setup reading progress bar
+        setupReadingProgress();
 
         // Apply font size to header views
         applyFontSize();
@@ -279,6 +285,42 @@ public class SurahDetailFragment extends BaseFragment {
             }
         }
         return result.toString();
+    }
+
+    private void setupReadingProgress() {
+        // Fill from the side reading starts on: right for Arabic, left otherwise
+        progressSurahReading.setLayoutDirection(settingsManager.isArabicLanguage()
+                ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+
+        // onScrolled also fires after each layout pass, so this covers the first load
+        // and the jump to a bookmarked Ayah as well as finger scrolling
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                progressSurahReading.setProgress(calculateReadingProgress(
+                        rv.computeVerticalScrollOffset(),
+                        rv.computeVerticalScrollRange(),
+                        rv.computeVerticalScrollExtent(),
+                        !rv.canScrollVertically(1),
+                        progressSurahReading.getMax()));
+            }
+        });
+    }
+
+    /**
+     * Converts the list's scroll position into a progress value between 0 and max.
+     * A Surah that fits on screen without scrolling counts as fully read.
+     */
+    static int calculateReadingProgress(int offset, int range, int extent, boolean atEnd, int max) {
+        if (range <= 0) {
+            return 0; // nothing loaded yet
+        }
+        int scrollable = range - extent;
+        if (atEnd || scrollable <= 0) {
+            return max;
+        }
+        float fraction = (float) offset / scrollable;
+        return Math.round(Math.max(0f, Math.min(1f, fraction)) * max);
     }
 
     private void setupOverscrollNavigation() {
