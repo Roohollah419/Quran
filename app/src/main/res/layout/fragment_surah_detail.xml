@@ -57,26 +57,6 @@
                 android:background="?android:attr/textColorSecondary"
                 android:alpha="0.3"/>
 
-            <!-- Surah Number -->
-            <TextView
-                android:id="@+id/tvSurahNumber"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.9"
-                android:textSize="16sp"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textDirection="ltr"
-                android:gravity="center"
-                android:paddingEnd="8dp"
-                android:paddingStart="8dp"/>
-
-            <!-- Divider -->
-            <View
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="?android:attr/textColorSecondary"
-                android:alpha="0.3"/>
-
             <!-- Surah Name -->
             <TextView
                 android:id="@+id/tvSurahName"

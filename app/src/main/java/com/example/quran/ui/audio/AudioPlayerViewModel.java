@@ -56,8 +56,12 @@ public class AudioPlayerViewModel extends BaseViewModel {
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
-            AudioPlaybackService.LocalBinder binder = (AudioPlaybackService.LocalBinder) service;
-            audioService = binder.getService();
+            if (!(service instanceof AudioPlaybackService.LocalBinder)) {
+                // No usable binder (for example under Robolectric, which delivers null):
+                // stay unbound rather than crash.
+                return;
+            }
+            audioService = ((AudioPlaybackService.LocalBinder) service).getService();
             isBound = true;
             isServiceBound.postValue(true);
 
