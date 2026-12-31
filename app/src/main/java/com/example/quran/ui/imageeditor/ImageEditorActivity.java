@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.quran.R;
 import com.example.quran.utils.ImageOverlayHelper;
+import com.example.quran.utils.WindowInsetsHelper;
 
 /**
  * Activity for previewing and positioning text overlay on background image.
@@ -105,6 +106,9 @@ public class ImageEditorActivity extends AppCompatActivity {
         tvSurahInfoPreview = findViewById(R.id.tvSurahInfoPreview);
         btnSaveAndShare = findViewById(R.id.btnSaveAndShare);
         progressBar = findViewById(R.id.progressBar);
+
+        // Pad only the bar: the overlay position is saved relative to the full-size root view
+        WindowInsetsHelper.padBottomForSystemBarsAndKeyboard(findViewById(R.id.bottomBar));
     }
 
     private void loadBackgroundImage() {

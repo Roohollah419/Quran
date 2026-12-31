@@ -250,4 +250,32 @@ public class SurahDetailFragmentTest {
         float pxXhdpi = dp * densityXhdpi;
         assertEquals(300f, pxXhdpi, 0.01f);
     }
+
+    // Tests for the reading progress bar
+
+    @Test
+    public void readingProgress_isZeroBeforeAyahsLoad() {
+        assertEquals(0, SurahDetailFragment.calculateReadingProgress(0, 0, 0, true, 1000));
+    }
+
+    @Test
+    public void readingProgress_isZeroAtTop() {
+        assertEquals(0, SurahDetailFragment.calculateReadingProgress(0, 5000, 1000, false, 1000));
+    }
+
+    @Test
+    public void readingProgress_isHalfInTheMiddle() {
+        assertEquals(500, SurahDetailFragment.calculateReadingProgress(2000, 5000, 1000, false, 1000));
+    }
+
+    @Test
+    public void readingProgress_isFullAtEnd() {
+        // The estimated offset can fall short of the range; reaching the end still fills the bar
+        assertEquals(1000, SurahDetailFragment.calculateReadingProgress(3900, 5000, 1000, true, 1000));
+    }
+
+    @Test
+    public void readingProgress_isFullWhenSurahFitsOnScreen() {
+        assertEquals(1000, SurahDetailFragment.calculateReadingProgress(0, 800, 800, true, 1000));
+    }
 }
