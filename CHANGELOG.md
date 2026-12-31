@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - 2026-02-25
+## [2.0.0] - 2026-12-31
 
 ### Added
 - **Audio Recitation Download Manager** - New dialog for downloading and managing Quran audio recitations
@@ -31,8 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `DownloadManagerViewModel` - Manages download state and operations
   - Custom icons: `ic_audio_download.xml`, `ic_download.xml`
 - **Audio String Resources** - Comprehensive localization for audio features (50+ strings)
+- **Reading progress bar on the surah page** - A thin bar under the surah header fills as you scroll and is full at the end of the surah
+  - Visible in both light and dark mode
+  - Fills from the right in Arabic mode and from the left in English mode
+  - A surah that fits on one screen shows the bar full
 
 ### Changed
+- **Mecca icon in dark mode** - The black Kaaba icon is now shown inverted (white) on the dark background, in the surah list and the surah page header; the Madina icon and light mode are unchanged
 - **Database Schema Updated** - Version 1 → 2
   - Added `recitations` table with 9 fields
   - Uses fallbackToDestructiveMigration strategy
